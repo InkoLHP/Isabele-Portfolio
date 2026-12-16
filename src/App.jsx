@@ -1,76 +1,152 @@
-import React, { useState } from 'react'
-import { ArrowDownRight, ArrowUpRight, Code2, Heart, Mail, Sparkles } from 'lucide-react'
-import ChapterRail from './components/ChapterRail.jsx'
+import React, { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { ArrowDownRight, ArrowUpRight, Code2, Heart, Mail, Moon, Palette, Pause, Play, Sun, X } from 'lucide-react'
 
-const chapters = [
-  { start: 0, title: 'Início', thumbnail: '/images/isabele-retrato.png', target: 'inicio' },
-  { start: 24, title: 'Projetos', thumbnail: '/images/isabele-cafe.png', target: 'projetos' },
-  { start: 49, title: 'Meu kit', thumbnail: '/images/isabele-unifor.png', target: 'kit' },
-  { start: 74, title: 'Contato', thumbnail: '/images/isabele-selfie.png', target: 'contato' },
+const photos = ['/images/isabele-main.png', '/images/isabele-retrato.png', '/images/isabele-selfie.png', '/images/isabele-cafe.png']
+const palettes = [
+  { name: 'XP Blue', accent: '#1769c2', highlight: '#53b7f3' },
+  { name: 'Lagoon', accent: '#087e83', highlight: '#5ad2c8' },
+  { name: 'Berry', accent: '#8055b4', highlight: '#c29be9' },
 ]
 
-const projects = [
-  { number: '01', title: 'Dossiê Chase Hudson', kind: 'WEB EXPERIENCE', tech: 'React · TypeScript · Three.js', text: 'Um dossiê interativo de fã com um modelo 3D que você pode girar. Uma página que mistura código, movimento e narrativa visual.', visual: 'dossier', image: '/images/isabele-retrato.png', url: 'https://github.com/InkoLHP' },
-  { number: '02', title: 'BiblioUnifor', kind: 'APP ANDROID · EQUIPE', tech: 'Kotlin · Supabase · Google Books API', text: 'Um cantinho digital para leitores: login, avaliações e comentários, com os livros chegando direto da API do Google Books.', visual: 'library', image: '/images/isabele-cafe.png', url: 'https://github.com/InkoLHP/BibliotecaFAH' },
-  { number: '03', title: 'Peleja', kind: 'GAME JAM+', tech: 'Godot 4 · GDScript', text: 'Um roguelike de combate por turnos ambientado no sertão. Conceito original e tutorial feitos durante a Game Jam+.', visual: 'game', image: '/images/isabele-unifor.png', url: 'https://github.com/InkoLHP/Jogo-Golden-Godot' },
-]
-
-const stacks = ['React', 'TypeScript', 'JavaScript', 'HTML & CSS', 'Tailwind', 'Vite', 'Three.js', 'Kotlin', 'Supabase', 'Godot']
-
-function ProjectVisual({ project }) {
-  return <div className={`project-visual ${project.visual}`}>
-    <div className="visual-window"><div className="window-top"><span /><span /><span /><small>arquivo_{project.number}.exe</small></div>
-      {project.visual === 'dossier' && <><div className="dossier-label">CHASE<br />HUDSON<br /><i>— DOSSIÊ 01</i></div><img src={project.image} alt="" /><span className="round-stamp">OPEN<br />DOSSIER ↗</span></>}
-      {project.visual === 'library' && <><div className="book-stack"><span>LEIA<br/>O MUNDO</span><b>✳</b></div><div className="library-note">BIBLIO<br/><strong>UNIFOR</strong><small>um livro de cada vez</small></div><img src={project.image} alt="" /></>}
-      {project.visual === 'game' && <><div className="pixel-sun">✳</div><div className="game-copy">PELEJA<small>um jogo de coragem</small><span>▶ JOGAR</span></div><img src={project.image} alt="" /></>}
-    </div><span className="visual-caption">FIG. {project.number} — PROJETO AUTORAL / UNIVERSITÁRIO</span>
-  </div>
+const content = {
+  pt: {
+    nav: ['projetos', 'habilidades', 'sobre', 'contato'], start: 'iniciar', resume: 'currículo',
+    heroTag: 'PORTFÓLIO PESSOAL · FORTALEZA, CE', greeting: 'Oi, eu sou', role: 'estudante de computação & criadora de interfaces', intro: 'Gosto de transformar ideias em experiências digitais com personalidade. Meu foco é front-end — com curiosidade por tudo que acontece por trás da tela.',
+    explore: 'ver projetos', aboutEyebrow: '01 / SOBRE MIM', aboutTitle: 'Código com curiosidade.\nInterfaces com intenção.', aboutText: 'Sou Isabele Aragão, estudante de Ciência da Computação na Universidade de Fortaleza. Estou entrando no 5º semestre e quero me especializar em desenvolvimento front-end.', aboutText2: 'Gosto de aprender construindo: de jogos 2D a experiências web interativas. Em alguns projetos, uso IA e vibe coding para explorar ideias e prototipar — sempre buscando entender, revisar e dar meu toque ao resultado.',
+    projectsEyebrow: '02 / PROJETOS', projectsTitle: 'Meus projetos', openProject: 'abrir projeto no GitHub', projectRoles: ['PROJETO INDIVIDUAL', 'PROJETO DA UNIFOR · EM GRUPO', 'PROJETO DA GAME JAM+'],
+    projectNames: ['Dossiê Chase Hudson', 'BiblioUnifor', 'Peleja'], projectDescriptions: ['Um portfólio interativo de personagem com uma experiência 3D que responde ao arraste. Um exercício de narrativa visual e componentes reutilizáveis.', 'Aplicativo de biblioteca feito em grupo na Unifor. Tem login, recuperação de senha, avaliações e comentários, com dados no Supabase e livros da API Google Books.', 'Jogo roguelike de combate por turnos ambientado no sertão. Criei o conceito e as ideias centrais, além de desenvolver o tutorial durante a Game Jam+.'],
+    skillsEyebrow: '03 / HABILIDADES', skillsTitle: 'O que estou aprendendo e construindo', skillsGroups: [
+      { title: 'LINGUAGENS', items: ['JavaScript', 'TypeScript', 'Java', 'Kotlin', 'Python', 'GDScript'] },
+      { title: 'FRONT-END', items: ['React', 'HTML5', 'CSS3', 'Tailwind CSS', 'Vite', 'Three.js'] },
+      { title: 'BACK-END & DADOS', items: ['Supabase', 'SQL', 'APIs REST', 'Integração de serviços'] },
+      { title: 'FERRAMENTAS', items: ['Git', 'GitHub', 'VS Code', 'IntelliJ IDEA', 'Android Studio', 'Godot'] },
+      { title: 'EM EXPLORAÇÃO', items: ['UI & UX', 'Animação web', 'Acessibilidade', 'Design systems'] },
+      { title: 'MEU JEITO DE CRIAR', items: ['Vibe coding', 'IA para prototipar', 'Aprender fazendo', 'Revisar e iterar'] },
+    ],
+    aiTitle: 'IA faz parte do meu processo criativo', aiText: 'Em alguns projetos, uso ferramentas de IA para desbloquear ideias, experimentar caminhos e acelerar protótipos. Depois, reviso o que foi gerado e adapto para que a solução faça sentido para o projeto.',
+    contactEyebrow: '04 / CONTATO', contactTitle: 'Vamos criar alguma coisa?', contactText: 'Estou buscando uma oportunidade de estágio em desenvolvimento, com foco em front-end. Também adoro conversar sobre ideias e projetos.', sendEmail: 'me manda um e-mail', footer: 'FEITO COM CURIOSIDADE EM FORTALEZA · 2026',
+    playerTitle: 'Windows Media Player', playerMenu: ['Arquivo', 'Exibir', 'Reproduzir', 'Ferramentas', 'Ajuda'], playerSubtitle: 'RETRATO · ISABELE.ARAGAO', playerPlaying: 'apresentação visual', playerPaused: 'pausado', closeHint: 'esta janela insiste em voltar', glitchTitle: 'Erro 404', glitchText: 'A janela não foi encontrada. Tentando restaurar...', glitchBack: 'voltando ao normal...',
+    themeLight: 'ativar modo escuro', themeDark: 'ativar modo claro', paletteLabel: 'mudar paleta', languageLabel: 'mudar idioma', status: 'conectada · disponível para estágio', aboutTag: 'CIÊNCIA DA COMPUTAÇÃO · UNIFOR',
+  },
+  en: {
+    nav: ['work', 'skills', 'about', 'contact'], start: 'start', resume: 'resume',
+    heroTag: 'PERSONAL PORTFOLIO · FORTALEZA, BRAZIL', greeting: "Hi, I'm", role: 'computer science student & interface maker', intro: 'I like turning ideas into digital experiences with personality. My focus is front-end, with curiosity for everything happening behind the screen.',
+    explore: 'see projects', aboutEyebrow: '01 / ABOUT ME', aboutTitle: 'Curious about code.\nIntentional about interfaces.', aboutText: "I'm Isabele Aragão, a Computer Science student at the University of Fortaleza. I'm starting my 5th semester and want to specialize in front-end development.", aboutText2: 'I learn by making things, from 2D games to interactive web experiences. On some projects I use AI and vibe coding to explore ideas and prototype, then review the work and shape the result myself.',
+    projectsEyebrow: '02 / PROJECTS', projectsTitle: 'Selected projects', openProject: 'view project on GitHub', projectRoles: ['SOLO PROJECT', 'UNIFOR GROUP PROJECT', 'GAME JAM+ PROJECT'],
+    projectNames: ['Chase Hudson Dossier', 'BiblioUnifor', 'Peleja'], projectDescriptions: ['An interactive character portfolio with a 3D experience you can rotate. An exploration of visual storytelling and reusable components.', 'A group library app built at Unifor. It includes login, password recovery, ratings and comments, with Supabase data and books from the Google Books API.', 'A turn-based roguelike set in the Brazilian backlands. I created the core concept and ideas, and built the tutorial during Game Jam+.'],
+    skillsEyebrow: '03 / SKILLS', skillsTitle: "Things I'm learning and building", skillsGroups: [
+      { title: 'LANGUAGES', items: ['JavaScript', 'TypeScript', 'Java', 'Kotlin', 'Python', 'GDScript'] },
+      { title: 'FRONT-END', items: ['React', 'HTML5', 'CSS3', 'Tailwind CSS', 'Vite', 'Three.js'] },
+      { title: 'BACK-END & DATA', items: ['Supabase', 'SQL', 'REST APIs', 'Service integration'] },
+      { title: 'TOOLS', items: ['Git', 'GitHub', 'VS Code', 'IntelliJ IDEA', 'Android Studio', 'Godot'] },
+      { title: 'EXPLORING', items: ['UI & UX', 'Web animation', 'Accessibility', 'Design systems'] },
+      { title: 'HOW I CREATE', items: ['Vibe coding', 'AI-assisted prototyping', 'Learning by making', 'Review & iterate'] },
+    ],
+    aiTitle: 'AI is part of my creative process', aiText: 'On some projects, I use AI tools to get unstuck, explore directions and speed up prototypes. Then I review the generated work and adapt it to fit the project.',
+    contactEyebrow: '04 / CONTACT', contactTitle: "Let's make something?", contactText: "I'm looking for a development internship focused on front-end. I'm also happy to chat about ideas and projects.", sendEmail: 'send me an email', footer: 'MADE WITH CURIOSITY IN FORTALEZA · 2026',
+    playerTitle: 'Windows Media Player', playerMenu: ['File', 'View', 'Play', 'Tools', 'Help'], playerSubtitle: 'PORTRAIT · ISABELE.ARAGAO', playerPlaying: 'visual introduction', playerPaused: 'paused', closeHint: 'this window keeps coming back', glitchTitle: 'Error 404', glitchText: 'Window not found. Attempting recovery...', glitchBack: 'restoring your desktop...',
+    themeLight: 'switch to dark mode', themeDark: 'switch to light mode', paletteLabel: 'change palette', languageLabel: 'change language', status: 'online · open to internships', aboutTag: 'COMPUTER SCIENCE · UNIFOR',
+  },
 }
 
-function App() {
-  const [copied, setCopied] = useState(false)
-  const navigateChapter = seconds => {
-    const chapter = [...chapters].reverse().find(item => item.start <= seconds) ?? chapters[0]
-    document.getElementById(chapter.target)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-  const copyEmail = async () => {
-    await navigator.clipboard?.writeText('isabelearagao102@gmail.com')
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1800)
+const projectImages = ['/images/chase-portfolio.png', '/images/bibliounifor.png', '/images/peleja.png']
+const projectLinks = ['https://github.com/InkoLHP/Chase-Portfolio', 'https://github.com/InkoLHP/BibliotecaFAH', 'https://github.com/InkoLHP/Peleja']
+const projectStacks = [
+  ['React', 'TypeScript', 'Vite', 'Three.js'],
+  ['Kotlin', 'Supabase', 'Google Books API'],
+  ['Godot 4', 'GDScript', 'Game Jam+'],
+]
+
+function Player({ t, onClose, dark }) {
+  const [slide, setSlide] = useState(0)
+  const [playing, setPlaying] = useState(true)
+  useEffect(() => {
+    if (!playing) return undefined
+    const id = window.setInterval(() => setSlide(value => (value + 1) % photos.length), 3600)
+    return () => window.clearInterval(id)
+  }, [playing])
+  return <motion.section className="xp-player" aria-label={t.playerTitle} initial={{ opacity: 0, y: 22, scale: .94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: .96 }} transition={{ type: 'spring', stiffness: 260, damping: 24 }}>
+    <div className="xp-titlebar"><span className="media-app-icon">♫</span><strong>{t.playerTitle}</strong><div className="window-buttons"><button aria-label="minimize" onClick={() => {}} className="minimize">_</button><button aria-label="maximize" onClick={() => {}} className="maximize">□</button><button aria-label="close media player" onClick={onClose} className="close-window"><X size={13}/></button></div></div>
+    <div className="player-menubar">{t.playerMenu.map(label => <span key={label}>{label}</span>)}<span className="player-status-lamp">●</span></div>
+    <div className={`player-screen ${dark ? 'screen-dark' : ''}`}><AnimatePresence mode="wait"><motion.img key={photos[slide]} src={photos[slide]} alt="Isabele Aragão" initial={{ opacity: 0, filter: 'saturate(.55)' }} animate={{ opacity: 1, filter: 'saturate(.82)' }} exit={{ opacity: 0 }} transition={{ duration: .35 }}/></AnimatePresence><span className="player-screen-tag">{t.playerSubtitle}</span><span className="player-screen-count">0{slide + 1} / 0{photos.length}</span><div className="player-now-playing"><span className="equalizer"><i/><i/><i/><i/></span><span>{playing ? t.playerPlaying : t.playerPaused}</span></div></div>
+    <div className="player-controls"><div className="player-progress"><span style={{ width: playing ? '43%' : '19%' }}/></div><div className="controls-row"><button aria-label={playing ? 'pause slideshow' : 'play slideshow'} onClick={() => setPlaying(value => !value)} className="play-control">{playing ? <Pause size={15}/> : <Play size={15}/>}</button><span className="time-display">{playing ? '00:12' : '00:05'} / 00:28</span><span className="volume-mark">◖))</span><button aria-label={t.closeHint} onClick={onClose} className="player-close-text">×</button></div></div>
+    <div className="player-statusbar"><span>{playing ? '▶' : 'Ⅱ'} {t.playerTitle}</span><span>● {t.closeHint}</span></div>
+  </motion.section>
+}
+
+export default function App() {
+  const [language, setLanguage] = useState(() => localStorage.getItem('isa-language') === 'en' ? 'en' : 'pt')
+  const [dark, setDark] = useState(() => localStorage.getItem('isa-dark') === 'true')
+  const [paletteIndex, setPaletteIndex] = useState(() => Number(localStorage.getItem('isa-palette') || 0) % palettes.length)
+  const [playerOpen, setPlayerOpen] = useState(true)
+  const [closeAttempts, setCloseAttempts] = useState(0)
+  const [glitch, setGlitch] = useState(false)
+  const [clock, setClock] = useState('')
+  const reopenTimer = useRef(null)
+  const prefersReducedMotion = useReducedMotion()
+  const t = content[language]
+  const palette = palettes[paletteIndex]
+
+  useEffect(() => {
+    document.documentElement.lang = language === 'pt' ? 'pt-BR' : 'en'
+    localStorage.setItem('isa-language', language)
+  }, [language])
+  useEffect(() => {
+    localStorage.setItem('isa-dark', String(dark))
+  }, [dark])
+  useEffect(() => {
+    localStorage.setItem('isa-palette', String(paletteIndex))
+  }, [paletteIndex])
+  useEffect(() => {
+    const update = () => setClock(new Intl.DateTimeFormat(language === 'pt' ? 'pt-BR' : 'en-US', { timeZone: 'America/Fortaleza', hour: '2-digit', minute: '2-digit' }).format(new Date()))
+    update()
+    const id = window.setInterval(update, 30000)
+    return () => window.clearInterval(id)
+  }, [language])
+  useEffect(() => () => window.clearTimeout(reopenTimer.current), [])
+
+  const closePlayer = () => {
+    if (prefersReducedMotion) setPlayerOpen(false)
+    else setPlayerOpen(false)
+    const count = closeAttempts + 1
+    setCloseAttempts(count)
+    window.clearTimeout(reopenTimer.current)
+    if (count >= 5) {
+      setGlitch(true)
+      reopenTimer.current = window.setTimeout(() => {
+        setGlitch(false)
+        setCloseAttempts(0)
+        setPlayerOpen(true)
+      }, 2000)
+    } else {
+      reopenTimer.current = window.setTimeout(() => setPlayerOpen(true), 750)
+    }
   }
 
-  return <div className="portfolio-shell">
-    <div className="ticker"><div className="ticker-track">✳ ESTUDANTE DE CIÊNCIA DA COMPUTAÇÃO <span>✳</span> FRONT-END EM CONSTRUÇÃO <span>✳</span> FORTALEZA, BRASIL <span>✳</span> ESTUDANTE DE CIÊNCIA DA COMPUTAÇÃO <span>✳</span> FRONT-END EM CONSTRUÇÃO <span>✳</span> FORTALEZA, BRASIL <span>✳</span></div></div>
-    <header className="topbar"><a className="brand" href="#inicio" aria-label="Isabele Aragão — início">IA<span>®</span></a><nav aria-label="Navegação principal"><a href="#projetos">projetos <sup>03</sup></a><a href="#sobre">sobre</a><a href="#kit">kit de criação</a></nav><a className="contact-pill" href="#contato">vamos conversar <ArrowUpRight size={15}/></a></header>
+  const changePalette = () => setPaletteIndex(index => (index + 1) % palettes.length)
+  return <div className={`xp-site ${dark ? 'theme-dark' : 'theme-light'} ${glitch ? 'is-glitching' : ''}`} style={{ '--xp-accent': palette.accent, '--xp-highlight': palette.highlight }}>
+    <div className="desktop-sky" aria-hidden="true"><span className="sky-cloud cloud-a"/><span className="sky-cloud cloud-b"/><span className="xp-hill hill-back"/><span className="xp-hill hill-front"/></div>
+    <header className="xp-taskbar"><a href="#inicio" className="start-button" aria-label={t.start}><span className="windows-flag"><i/><i/><i/><i/></span><b>{t.start}</b></a><div className="taskbar-separator"/><a href="#inicio" className="task-app active-app"><span className="tiny-ie">e</span> Isabele - Portfolio</a><nav className="xp-nav" aria-label="Main navigation">{t.nav.map((label, index) => <a href={['#projetos', '#habilidades', '#sobre', '#contato'][index]} key={label}>{label}</a>)}</nav><div className="taskbar-tools"><a className="resume-shortcut" href="/curriculo-isabele-aragao.pdf" target="_blank" rel="noreferrer"><span>↓</span> {t.resume}</a><button onClick={() => setLanguage(value => value === 'pt' ? 'en' : 'pt')} aria-label={t.languageLabel} className="toolbar-button lang-button">{language === 'pt' ? 'EN' : 'PT'}</button><button onClick={() => setDark(value => !value)} aria-label={dark ? t.themeDark : t.themeLight} title={dark ? t.themeDark : t.themeLight} className="toolbar-button">{dark ? <Sun size={15}/> : <Moon size={15}/>}</button><button onClick={changePalette} aria-label={t.paletteLabel} title={`${t.paletteLabel}: ${palette.name}`} className="toolbar-button palette-button"><Palette size={15}/><i style={{ background: palette.accent }}/></button><div className="system-tray"><span className="tray-network">◉</span><span className="tray-volume">◖))</span><time>{clock}</time></div></div></header>
 
     <main>
-      <section className="hero section-wrap" id="inicio">
-        <div className="hero-copy"><div className="eyebrow"><span className="status-light"/> PORTFÓLIO DIGITAL · 2026 <span className="eyebrow-star">✳</span></div>
-          <h1>Oi, eu sou<br/>a <span>Isabele.</span></h1>
-          <div className="hero-sub"><span className="hand-arrow">↘</span><p>Construo experiências digitais com <em>curiosidade, código</em> e atenção aos detalhes.</p></div>
-          <div className="hero-actions"><a className="blue-button" href="#projetos">explorar meu trabalho <ArrowDownRight size={17}/></a><a className="text-link" href="/curriculo-isabele-aragao.pdf" target="_blank" rel="noreferrer">currículo ↗</a></div>
-          <div className="hero-foot"><span>ESTUDANTE DE COMPUTAÇÃO<br/>UNIFOR · FORTALEZA, CE</span><span>DESLIZE PARA<br/>EXPLORAR ↓</span></div>
-        </div>
-        <div className="hero-art"><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="hero-photo"><img src="/images/isabele-retrato.png" alt="Isabele usando boné e camisa listrada"/><div className="photo-corner">ISA<br/>ARAGÃO<br/><span>2026</span></div></div>
-          <div className="sticker sticker-blue">PIXEL<br/>DREAMER <span>✳</span></div><div className="sticker sticker-yellow">HTML<br/>HEART ♡</div><div className="sparkle sparkle-a">✳</div><div className="sparkle sparkle-b">✴</div><div className="photo-label">FRONT-END DEV<br/><span>LOADING...</span></div>
-        </div>
-        <div className="hero-bottomline"><span>INDEPENDENT MIND / OPEN TO COLLABORATIONS</span><span>SCROLL TO START&nbsp; ↓</span></div>
+      <section className="hero-desktop" id="inicio"><div className="desktop-icons"><a href="#projetos"><span className="desktop-icon icon-folder">📁</span><small>{language === 'pt' ? 'Meus projetos' : 'My projects'}</small></a><a href="/curriculo-isabele-aragao.pdf" target="_blank" rel="noreferrer"><span className="desktop-icon icon-doc">▤</span><small>{t.resume}.pdf</small></a></div>
+        <div className="hero-copy-window"><div className="classic-titlebar"><span className="title-app-icon">✳</span><strong>{language === 'pt' ? 'Bem-vinda ao meu cantinho' : 'Welcome to my little corner'}</strong><span className="window-title-meta">{language === 'pt' ? 'página inicial' : 'home page'}</span></div><div className="hero-copy-content"><div className="hero-label"><span className="online-light"/> {t.heroTag}</div><h1>{t.greeting}<br/><span>Isabele<span className="name-period">.</span></span></h1><p className="hero-role">{t.role}</p><p className="hero-intro">{t.intro}</p><div className="hero-actions"><a className="xp-button primary-button" href="#projetos">{t.explore}<ArrowDownRight size={15}/></a><a className="xp-button soft-button" href="/curriculo-isabele-aragao.pdf" target="_blank" rel="noreferrer">{t.resume} <ArrowUpRight size={14}/></a></div><div className="hero-signoff"><span>✦ {t.status}</span><span>{t.aboutTag}</span></div></div><div className="window-statusbar"><span>Done</span><span>Internet zone · 100%</span></div></div>
+        <div className="hero-sticky-note"><span>✎</span>{language === 'pt' ? 'feito com curiosidade' : 'made with curiosity'}<b>♡</b></div>
+        <AnimatePresence>{playerOpen && <Player t={t} onClose={closePlayer} dark={dark}/>}</AnimatePresence>
+        <div className="hero-bottom-label">01 — {language === 'pt' ? 'DESKTOP PESSOAL' : 'PERSONAL DESKTOP'} <span>⌄</span></div>
       </section>
 
-      <section className="intro section-wrap" id="sobre"><div className="section-kicker"><span>01 / UM POUCO SOBRE MIM</span><span>F-03 · FORTALEZA</span></div><div className="intro-grid"><h2>Mais do que fazer funcionar,<br/><i>quero fazer sentir.</i></h2><div className="intro-text"><p>Sou estudante de Ciência da Computação na Universidade de Fortaleza e estou descobrindo meu lugar favorito na tecnologia: <strong>o encontro entre design e desenvolvimento front-end.</strong></p><p>Gosto de interfaces com personalidade, de aprender fazendo e de transformar uma ideia em algo que dá vontade de explorar. Atualmente, estudo React, TypeScript e tudo que deixa a web mais interessante.</p><div className="mini-signature">feito com curiosidade <Heart size={14} fill="currentColor"/></div></div></div><div className="intro-scribble" aria-hidden="true">✳</div></section>
+      <section className="xp-section about-section" id="sobre"><div className="section-heading"><span className="section-index">{t.aboutEyebrow}</span><span className="section-rule"/><span className="section-coordinate">FORTALEZA, BR · 2026</span></div><div className="about-window xp-window"><div className="classic-titlebar"><span className="title-app-icon">i</span><strong>{language === 'pt' ? 'Sobre Isabele' : 'About Isabele'}</strong><span className="window-title-meta">about_me.txt</span></div><div className="about-layout"><div className="about-copy"><h2>{t.aboutTitle.split('\n').map((line, i) => <React.Fragment key={line}>{i > 0 && <br/>}{line}</React.Fragment>)}</h2><p>{t.aboutText}</p><p>{t.aboutText2}</p><div className="about-tags"><span>UNIFOR · 5º SEMESTRE</span><span>FORTALEZA, CE</span><span>PT · EN</span></div></div><div className="about-photo-frame"><div className="photo-frame-top"><span>IMG_2026.JPG</span><span>●●●</span></div><img src="/images/isabele-main.png" alt="Isabele sorrindo"/><div className="photo-caption">{language === 'pt' ? 'eu, por aí ✷' : 'me, out there ✷'}</div></div></div><div className="window-statusbar"><span>TXT · UTF-8</span><span>1,024 bytes</span></div></div></section>
 
-      <section className="projects section-wrap" id="projetos"><div className="section-kicker"><span>02 / COISAS QUE FIZ</span><span>SELEÇÃO 2024—26</span></div><div className="projects-heading"><h2>Projetos com<br/><i>vida própria.</i></h2><p>Experimentos, trabalhos e ideias<br/>que saíram da minha cabeça<br/>e ganharam forma.</p></div>
-        <div className="project-list">{projects.map((project, i) => <article className={`project-card project-${i + 1}`} key={project.number}><ProjectVisual project={project}/><div className="project-info"><div className="project-meta"><span>{project.kind}</span><span>0{Number(project.number)} / 03</span></div><h3>{project.title}</h3><p className="project-text">{project.text}</p><div className="project-tech">{project.tech.split(' · ').map(tag => <span key={tag}>{tag}</span>)}</div><a className="project-link" href={project.url} target="_blank" rel="noreferrer">ver código no GitHub <ArrowUpRight size={16}/></a></div></article>)}</div>
-      </section>
+      <section className="xp-section projects-section" id="projetos"><div className="section-heading"><span className="section-index">{t.projectsEyebrow}</span><span className="section-rule"/><span className="section-coordinate">C:\PORTFOLIO\PROJECTS</span></div><h2 className="section-title">{t.projectsTitle}<span> .</span></h2><div className="project-grid">{t.projectNames.map((name, index) => <article className="project-window xp-window" key={name}><div className="classic-titlebar"><span className={`project-file-icon file-${index}`}>{['CH', 'B', 'P'][index]}</span><strong>{name}</strong><span className="window-title-meta">project_{index + 1}.exe</span><span className="mini-window-controls"><i>_</i><i>□</i></span></div><a className="project-shot" href={projectLinks[index]} target="_blank" rel="noreferrer" aria-label={`${t.openProject}: ${name}`}><img src={projectImages[index]} alt={`${name} screenshot`}/><span className="shot-open">↗</span></a><div className="project-details"><span className="project-type">{t.projectRoles[index]}</span><h3>{name}</h3><p>{t.projectDescriptions[index]}</p><div className="project-stack">{projectStacks[index].map(item => <span key={item}>{item}</span>)}</div><a className="project-visit" href={projectLinks[index]} target="_blank" rel="noreferrer">{t.openProject}<ArrowUpRight size={14}/></a></div><div className="window-statusbar"><span>● {language === 'pt' ? 'arquivo seguro' : 'safe file'}</span><span>#{String(index + 1).padStart(2, '0')}</span></div></article>)}</div></section>
 
-      <section className="toolkit section-wrap" id="kit"><div className="section-kicker"><span>03 / MINHA CAIXA DE FERRAMENTAS</span><span>SEMPRE APRENDENDO ↗</span></div><div className="toolkit-grid"><div><h2>Pequenas<br/>ferramentas,<br/><i>grandes ideias.</i></h2><p className="toolkit-copy">Meu foco está no front-end, mas adoro entender como as peças conversam por trás da tela.</p></div><div className="toolkit-content"><div className="sticker-label">CURRENTLY PLAYING <span>▶</span></div><div className="stack-cloud">{stacks.map((item, i) => <span className={`stack-chip chip-${i + 1}`} key={item}>{item}</span>)}</div><div className="toolkit-note">// aprendendo, testando,<br/>&nbsp;&nbsp;fazendo de novo :)</div><div className="learning-card"><span className="learning-icon"><Code2 size={18}/></span><div><small>FOCO AGORA</small><strong>Interfaces front-end<br/>com carinho nos detalhes</strong></div><span className="learning-blink">●</span></div></div></div></section>
+      <section className="xp-section skills-section" id="habilidades"><div className="section-heading"><span className="section-index">{t.skillsEyebrow}</span><span className="section-rule"/><span className="section-coordinate">STACK · EXPLORING</span></div><div className="skills-header"><h2 className="section-title">{t.skillsTitle}<span> .</span></h2><span className="skills-status"><i/> {language === 'pt' ? 'aprendendo sempre' : 'always learning'}</span></div><div className="skills-grid">{t.skillsGroups.map((group, index) => <article className={`skill-window xp-window skill-${index}`} key={group.title}><div className="skill-topline"/><div className="skill-title-row"><span className="skill-number">0{index + 1}</span><h3>{group.title}</h3></div><div className="skill-tags">{group.items.map(item => <span key={item}>{item}</span>)}</div></article>)}</div><div className="ai-note xp-window"><div className="ai-note-icon">AI</div><div><span className="ai-kicker">{language === 'pt' ? 'NO MEU PROCESSO' : 'IN MY PROCESS'}</span><h3>{t.aiTitle}</h3><p>{t.aiText}</p></div><span className="ai-spark">✳</span></div></section>
 
-      <section className="contact section-wrap" id="contato"><div className="contact-bg-star" aria-hidden="true">✳</div><div className="section-kicker"><span>04 / SUA VEZ</span><span>CAIXA DE ENTRADA ABERTA</span></div><div className="contact-layout"><div><span className="contact-overline">TEM UMA IDEIA, UM ESTÁGIO OU UM OI?</span><h2>Vamos fazer<br/><i>algo legal?</i></h2><p>Estou buscando minha próxima oportunidade para aprender, colaborar e criar boas experiências na web.</p></div><div className="contact-card"><span className="contact-card-label">MANDE UM SINAL ♡</span><button className="email-button" onClick={copyEmail}><Mail size={18}/><span>{copied ? 'e-mail copiado!' : 'isabelearagao102@gmail.com'}</span><ArrowUpRight size={17}/></button><a href="https://github.com/InkoLHP" target="_blank" rel="noreferrer" className="social-link"><span className="linkedin-mark">GH</span><span>github.com/InkoLHP</span><ArrowUpRight size={16}/></a><a href="https://www.linkedin.com/in/isabele-arag%C3%A3o-guerra-42b81435a/" target="_blank" rel="noreferrer" className="social-link"><span className="linkedin-mark">in</span><span>LinkedIn · Isabele Aragão</span><ArrowUpRight size={16}/></a><div className="availability"><span className="status-light"/> DISPONÍVEL PARA ESTÁGIO</div></div></div>
-        <footer><a className="brand footer-brand" href="#inicio">IA<span>®</span></a><span>FEITO À MÃO, EM FORTALEZA <Sparkles size={13}/></span><span>© ISABELE ARAGÃO · 2026</span><a href="#inicio">VOLTAR AO TOPO ↑</a></footer>
-      </section>
+      <section className="xp-section contact-section" id="contato"><div className="section-heading"><span className="section-index">{t.contactEyebrow}</span><span className="section-rule"/><span className="section-coordinate">SEND MESSAGE.EXE</span></div><div className="contact-layout"><div><h2>{t.contactTitle}<span> .</span></h2><p>{t.contactText}</p></div><div className="contact-actions"><a className="xp-button primary-button" href="mailto:isabelearagao102@gmail.com"><Mail size={16}/>{t.sendEmail}<ArrowUpRight size={14}/></a><a className="contact-social" href="https://github.com/InkoLHP" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14}/></a><a className="contact-social" href="https://www.linkedin.com/in/isabele-arag%C3%A3o-guerra-42b81435a/" target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={14}/></a></div></div><footer className="xp-footer"><span>IA.EXE</span><span>{t.footer}</span><a href="#inicio">↑ {language === 'pt' ? 'voltar ao topo' : 'back to top'}</a></footer></section>
     </main>
-    <div className="rail-dock"><span>NAVEGUE PELA PÁGINA</span><ChapterRail chapters={chapters} duration={100} defaultValue={0} onCommit={navigateChapter} accentColor="#74d6ff" surfaceColor="#182037" inkColor="#fffdf8" step={1}/></div>
+
+    <AnimatePresence>{glitch && <motion.div className="blue-screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: prefersReducedMotion ? 0 : .08 }} aria-live="assertive"><div className="bsod-content"><img src="/images/isabele-main.png" alt=""/><div className="bsod-error"><div className="classic-titlebar error-title"><strong>{t.glitchTitle}</strong><span>×</span></div><p><b>:(</b> {t.glitchText}</p><small>{t.glitchBack}</small><div className="fake-progress"><span/></div></div></div><div className="bsod-code">STOP: 0x00000404 · ISABELE.EXE · {language === 'pt' ? 'VOLTANDO JÁ' : 'BACK IN A MOMENT'}</div></motion.div>}</AnimatePresence>
+    <div className="toast-notice" aria-live="polite">{closeAttempts > 0 && !glitch && !playerOpen ? t.closeHint : ''}</div>
   </div>
 }
-
-export default App
